@@ -7,8 +7,7 @@
 This repository contains the complete implementation of modified U-Net architectures for automatic lesion segmentation in breast ultrasound (USG) images. Three model families are compared across two training strategies, and their segmentation performance is correlated with lesion morphological and texture features.
 
 **Key contributions:**
-- Implementation and comparison of U-Net, U-Net++, and U-Net+ResNet50 (UResNet) on breast USG data
-- Non-Local Means denoising as a preprocessing variant
+- Implementation and comparison of U-Net, U-Net++, and U-Net+ResNet34 (UResNet) on breast USG data
 - Two training/test split strategies evaluated on three public datasets
 - Pearson correlation analysis between segmentation quality (JSI, DSC) and 15 lesion features
 - Stratified benign vs. malignant lesion performance analysis
@@ -32,11 +31,10 @@ This repository contains the complete implementation of modified U-Net architect
 
 ## Datasets
 
-| Dataset | Split | Images | Source |
+| Dataset | Split | Images | Paper / Source |
 |---|---|---|---|
-| [BrEaST](https://www.kaggle.com/datasets/...) | Train (Method 2) | 252 | BrEaST-Lesions-USG |
-| [BUSI](https://www.kaggle.com/datasets/anaselmasry/datasetbusiwithgt) | Train (Method 1) | 644 | Al-Dhabyani et al. |
-| [BUID](https://www.kaggle.com/datasets/...) | Test (both methods) | 97 | BUID public dataset |
+| **BrEaST** | Train (Method 1 & 2) and Test (Method 2) | 252 | [Pawłowska et al. (2024)](https://www.nature.com/articles/s41597-024-03408-4) — *Scientific Data* |
+| **BUID** | Test (both methods) | 97 ||
 
 **Method 1:** Train on BUSI → Test on BUID  
 **Method 2:** Train on BrEaST → Test on BUID
@@ -44,20 +42,19 @@ This repository contains the complete implementation of modified U-Net architect
 ## Model Architectures
 
 ### Standard U-Net
-Encoder–decoder with skip connections. Filter sizes `[16, 32, 64, 128, 256]`, LeakyReLU activations, Adam optimizer (lr=3e-4), binary cross-entropy loss.
+Encoder–decoder with skip connections. Filter sizes `[16, 32, 64, 128, 256]`, ReLU activations, Adam optimizer (lr=3e-4), binary cross-entropy loss.
+- **Variation 1:** With BatchNormalization
+- **Variation 2:** Without BatchNormalization
 
 ### U-Net++
 Nested skip connections with dense blocks. Two variants:
 - **Variation 1:** With BatchNormalization
 - **Variation 2:** Without BatchNormalization
 
-### UResNet (U-Net + ResNet50 Backbone)
-ResNet50 encoder (pretrained on ImageNet) fused with U-Net decoder via 1×1 convolution projections. Two variants:
+### UResNet (U-Net + ResNet34 Backbone)
+ResNet34 encoder (pretrained on ImageNet) fused with U-Net decoder via 1×1 convolution projections. Two variants:
 - **Variation 1:** With BatchNormalization
 - **Variation 2:** Without BatchNormalization
-
-### Denoising Variants
-U-Net trained on images preprocessed with Non-Local Means (NLM) denoising. Four sub-variants combining fast/full NLM and single/dual denoising passes.
 
 ## Repository Structure
 
@@ -88,7 +85,7 @@ U-Net trained on images preprocessed with Non-Local Means (NLM) denoising. Four 
 │
 └── (original scratch notebooks in root)
     ├── skripsi-u-net.ipynb
-    ├── skripsi-u-net-resnet50.ipynb
+    ├── skripsi-u-net-ResNet34.ipynb
     ├── notebook.ipynb
     ├── featureanalysis.ipynb
     ├── benignmalignant.ipynb
@@ -99,12 +96,12 @@ U-Net trained on images preprocessed with Non-Local Means (NLM) denoising. Four 
 ## Installation
 
 ```bash
-git clone https://github.com/<your-username>/breast-usg-segmentation.git
-cd breast-usg-segmentation
+git clone https://github.com/zaalmuh/unet-thesis.git
+cd unet-thesis
 pip install -r requirements.txt
 ```
 
-**Python version:** 3.10+ recommended (tested on Python 3.11 with CUDA 12.4)
+**Python version:** 3.10+ recommended (tested on Python 3.11 with CUDA 12.4 on Kaggle)
 
 ## Usage
 
@@ -122,7 +119,7 @@ Work through the notebooks in order:
 
 ```python
 from src.data_loader import load_data, load_dataset
-from src.models import build_unet, build_unet_resnet50
+from src.models import build_unet, build_unet_ResNet34
 from src.metrics import evaluate_model, evaluate_model_to_dataframe
 from src.visualization import plot_predictions, plot_training_history
 
@@ -167,24 +164,23 @@ Pearson correlation coefficients with p-values are computed between each feature
 If you use this work, please cite:
 
 ```bibtex
-@thesis{alzza2025unet,
+@thesis{aliza2025unet,
   title     = {Implementasi Model U-Net Termodifikasi untuk Segmentasi Lesi
                pada Citra Ultrasound Payudara},
-  author    = {Muhammad Alzza},
+  author    = {Muhammad Aliza Mudrikah},
   year      = {2025},
-  school    = {[Your Institution]},
+  school    = {Universitas Indonesia},
   type      = {Undergraduate Thesis (Skripsi)}
 }
 ```
 
 ## References
 
-- Ronneberger, O., Fischer, P., & Brox, T. (2015). U-Net: Convolutional Networks for Biomedical Image Segmentation. *MICCAI*.
-- Zhou, Z. et al. (2018). UNet++: A Nested U-Net Architecture for Medical Image Segmentation. *DLMIA/ML-CDS*.
-- He, K. et al. (2016). Deep Residual Learning for Image Recognition. *CVPR*.
-- Buades, A., Coll, B., & Morel, J.M. (2005). A Non-Local Algorithm for Image Denoising. *CVPR*.
-- Al-Dhabyani, W. et al. (2020). Dataset of Breast Ultrasound Images. *Data in Brief*.
-- Pawłowska, A. et al. (2024). BrEaST Dataset. *Scientific Data*.
+- Ronneberger, O., Fischer, P., & Brox, T. (2015). U-Net: Convolutional Networks for Biomedical Image Segmentation. *MICCAI*. https://doi.org/10.1007/978-3-319-24574-4_28
+- Zhou, Z. et al. (2018). UNet++: A Nested U-Net Architecture for Medical Image Segmentation. *DLMIA/ML-CDS*. https://doi.org/10.1007/978-3-030-04743-9_2
+- He, K. et al. (2016). Deep Residual Learning for Image Recognition. *CVPR*. https://doi.org/10.1109/CVPR.2016.90
+- Al-Dhabyani, W., Gomaa, M., Khaled, H., & Fahmy, A. (2020). Dataset of Breast Ultrasound Images. *J. Digital Imaging*, 33, 1399-1410. https://doi.org/10.1007/s10278-020-00382-6
+- Pawłowska, A. et al. (2024). BrEaST-Lesions, a Dataset of Breast Lesions. *Scientific Data*, 11, 417. https://doi.org/10.1038/s41597-024-03408-4
 
 ## License
 

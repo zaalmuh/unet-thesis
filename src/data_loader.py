@@ -54,7 +54,7 @@ def load_mask(path: str, size: int) -> np.ndarray:
 # Dataset builder
 # ---------------------------------------------------------------------------
 
-_EXCLUDED_SUBSTRINGS = ('other', '061', '209', '045', '213')
+_EXCLUDED_SUBSTRINGS = ('other', '061', '209', '045', '213')  # no valid mask (there's no cancer)
 
 
 def load_data(
