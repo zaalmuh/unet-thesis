@@ -4,7 +4,7 @@ Model architectures for breast ultrasound lesion segmentation.
 Implementations:
   - Standard U-Net  (Ronneberger et al., 2015)
   - U-Net++         (Zhou et al., 2018)  — two variants (with/without BatchNorm)
-  - UResNet         (U-Net + ResNet50 encoder)  — two variants (with/without BatchNorm)
+  - UResNet         (U-Net + ResNet34 encoder)  — two variants (with/without BatchNorm)
 
 All models:
   - Input  : (224, 224, 1) grayscale ultrasound image
@@ -20,7 +20,7 @@ from tensorflow.keras.layers import (
     BatchNormalization, concatenate,
 )
 from tensorflow.keras.optimizers import Adam
-from tensorflow.keras.applications import ResNet50
+from tensorflow.keras.applications import ResNet34
 from keras.activations import leaky_relu
 
 
@@ -169,11 +169,11 @@ def build_unet_plus(
     p4  = MaxPooling2D((2, 2), name='pool_4')(x40)
 
     # Bottleneck X^{4,0}
-    x50 = standard_unit(p4,   stage='50', nb_filter=nb_filter[4], batchnorm=batchnorm)
+    x34 = standard_unit(p4,   stage='34', nb_filter=nb_filter[4], batchnorm=batchnorm)
 
     # --- Nested decoder columns ---
     # Column 1
-    up14 = Conv2DTranspose(nb_filter[3], (2, 2), strides=2, name='up_14', padding='same')(x50)
+    up14 = Conv2DTranspose(nb_filter[3], (2, 2), strides=2, name='up_14', padding='same')(x34)
     x41  = standard_unit(concatenate([x40, up14], name='merge_41'),
                          stage='41', nb_filter=nb_filter[3], batchnorm=batchnorm)
 
@@ -231,10 +231,10 @@ def build_unet_plus(
 
 
 # ---------------------------------------------------------------------------
-# UResNet  (U-Net decoder + ResNet50 encoder)
+# UResNet  (U-Net decoder + ResNet34 encoder)
 # ---------------------------------------------------------------------------
 
-def build_unet_resnet50(
+def build_unet_resnet34(
     img_size: int = 224,
     num_class: int = 1,
     nb_filter: list = None,
@@ -242,16 +242,16 @@ def build_unet_resnet50(
     learning_rate: float = 3e-4,
     input_layer: int = 1,
 ) -> Model:
-    """Build and compile a U-Net with a frozen ResNet50 encoder.
+    """Build and compile a U-Net with a frozen ResNet34 encoder.
 
-    The ResNet50 feature maps at each resolution are projected to the matching
+    The ResNet34 feature maps at each resolution are projected to the matching
     U-Net filter width via 1×1 Conv2D and fused with the standard U-Net skip
     connections via concatenation + BatchNorm.
 
     Args:
         batchnorm   : Variation 1 = False (no BN), Variation 2 = True (with BN).
-        input_layer : ResNet50 input layer index (changes across folds because
-                      each fold reinstantiates the ResNet50 backbone).
+        input_layer : ResNet34 input layer index (changes across folds because
+                      each fold reinstantiates the ResNet34 backbone).
 
     Returns:
         Compiled Keras Model.
@@ -259,7 +259,7 @@ def build_unet_resnet50(
     if nb_filter is None:
         nb_filter = [16, 32, 64, 128, 256]
 
-    encoder = ResNet50(
+    encoder = ResNet34(
         include_top=False,
         weights='imagenet',
         input_shape=(img_size, img_size, 3),
