@@ -90,7 +90,6 @@ ResNet34 encoder (pretrained on ImageNet) fused with U-Net decoder via 1×1 conv
     ├── featureanalysis.ipynb
     ├── benignmalignant.ipynb
     ├── compare_model.ipynb
-    └── ...
 ```
 
 ## Installation
